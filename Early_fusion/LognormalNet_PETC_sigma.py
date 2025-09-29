@@ -26,6 +26,9 @@ from Newsigma.Preprocessed import preprocess_features
 integrate.simps = integrate.simpson
 device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 print(f"Using device: {device}")
+
+
+
 class LognormalNet(nn.Module):
     def __init__(self,
                  num_embeddings_list=None,   # 每个 categorical 特征的类别数量（如 [2, 3, 4]）
@@ -247,6 +250,7 @@ if __name__ == '__main__':
         print(ev.concordance_td(), ev.integrated_brier_score(time_grid), ev.integrated_nbll(time_grid))
 
 
+
         MSE_Log = np.mean((mu[test_data['Relapse'] == 1] - np.log(test_data['RFS'][test_data['Relapse'] == 1])) ** 2)
 
 
@@ -272,7 +276,7 @@ if __name__ == '__main__':
 
     df_results_NL_log = pd.DataFrame(results)
         # 文件名
-    #df_results_NL_log.to_excel('/home/chunlin/Images/Results/LognormalNet_all_sigma.xlsx', index=False)
+    df_results_NL_log.to_excel('/home/chunlin/Images/Results/LognormalNet_PET_CT_sigma.xlsx', index=False)
     print("NL_lognormal",np.mean(results['C-index']), np.mean(results['IBS']),
           np.mean(results['INBLL']),np.mean(results['MSE_T']))
 

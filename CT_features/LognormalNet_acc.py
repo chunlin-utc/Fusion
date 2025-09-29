@@ -70,11 +70,9 @@ if __name__ == '__main__':
         lr = 0.1
 
         layer_sizes = [256,128, 64]
-        x_train = data_train.drop(columns=['PatientID', 'RFS' ])
-        x_valid = data_val.drop(columns=['PatientID', 'RFS' ])
-        x_test = test_data.drop(columns=['PatientID', 'RFS'])
-        x_valid['Relapse']=1
-        x_test['Relapse']=1
+        x_train = data_train.drop(columns=['PatientID', 'RFS','Relapse' ])
+        x_valid = data_val.drop(columns=['PatientID', 'RFS','Relapse'  ])
+        x_test = test_data.drop(columns=['PatientID', 'RFS','Relapse' ])
         t_test = np.array(test_data['RFS'])
         e_test = np.array(test_data['Relapse'])
 
@@ -176,7 +174,7 @@ if __name__ == '__main__':
 
     df_results_NL_log = pd.DataFrame(results)
         # 文件名
-    df_results_NL_log.to_excel('/home/chunlin/Images/Results/LognormalNet_fusion_newsigma.xlsx', index=False)
+    df_results_NL_log.to_excel('/home/chunlin/Images/Results/LognormalNet_CT_newsigma.xlsx', index=False)
     print("NL_lognormal",np.mean(results['C-index']), np.mean(results['IBS']),
           np.mean(results['INBLL']))
 

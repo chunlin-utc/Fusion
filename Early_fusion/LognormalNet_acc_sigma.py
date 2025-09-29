@@ -139,20 +139,14 @@ if __name__ == '__main__':
 
 
         print(f"{i}")
-        batch_size = 256
-        dropout = 0.5
+        batch_size =64
+        dropout = 0.4
 
-        lr = 0.1
+        lr = 0.001
 
         layer_sizes = [256,128,64]
 
-        # batch_size = 64
-        # dropout = 0.4
-        #
-        # lr = 0.1
-        #
-        # threshold = None
-        # layer_sizes = [128, 128]
+
         x_train_cat, x_train_float, x_val_cat, x_val_float, x_test_cat,x_test_float,num_embeddings = preprocess_features(
             x_train, x_valid, x_test,device
         )

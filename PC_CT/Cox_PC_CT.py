@@ -57,7 +57,7 @@ if __name__ == '__main__':
 
 
 
-        for j in range(20):
+        for j in range(10):
             surv_list = []  #
         # === 分别训练每个模态 ===
             for modality_name, modality_cols in modalities.items():
@@ -188,7 +188,7 @@ if __name__ == '__main__':
             print(ev.concordance_td(),ev.integrated_brier_score(time_grid),ev.integrated_nbll(time_grid))
 
     df_results = pd.DataFrame(results)
-    df_results.to_excel('/home/chunlin/Images/Results/Fusion_CoxPH_two.xlsx', index=False)
+    df_results.to_excel('/home/chunlin/Images/Results/Fusion_CoxPH_two_trainset0.xlsx', index=False)
 
 
     print("Late Fusion CoxPH:",np.mean(results['C-index']), np.mean(results['IBS']),

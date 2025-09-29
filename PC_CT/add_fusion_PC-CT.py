@@ -112,7 +112,7 @@ if __name__ == '__main__':
 
 
 
-        for j in range(20):
+        for j in range(10):
             surv_list = []
             for modality_name, modality_cols in modalities.items():
                 t_train = torch.tensor(data_train['RFS'].values, dtype=torch.float32).to(device)
@@ -145,9 +145,6 @@ if __name__ == '__main__':
                     embedding_dims = num_embeddings // 2
                     in_features = x_train_float.shape[1]
                     batch_size = 128
-                    dropout = 0.5
-
-
 
 
                     # 简单训练 (只演示，每个模态独立 early stopping)
@@ -221,10 +218,10 @@ if __name__ == '__main__':
                     #  activation_name = trial.suggest_categorical('activation', ['relu', 'elu'])
                     activation_fn = get_activation_fn('relu')
 
-                    model = LognormalNet(None, None, in_features, [258,128,64], dropout_rate=0.4,
+                    model = LognormalNet(None, None, in_features, [256,128,64], dropout_rate=0.4,
                                          activation_name=activation_fn).to(device)
                     optimizer = torch.optim.Adam(model.parameters(), lr=0.1)
-                    batch_size=128
+                    batch_size=64
                     print(x_val.shape,t_val.shape,e_val.shape)
                     val_dataset = TensorDataset(x_val, t_val, e_val)
                     train_dataset = TensorDataset(x_train, t_train, e_train)
@@ -288,7 +285,7 @@ if __name__ == '__main__':
                 for i in range(len(mu)):
                     s[i] = 1 - norm.cdf(np.log(t), mu[i].reshape(-1, 1), hat_sigma[i].reshape(-1, 1))
                 surv_df = pd.DataFrame(s.T, index=t)
-                print(surv_df.shape)
+          #      print(surv_df.shape)
 
                 surv_list.append(surv_df)
 
@@ -311,4 +308,4 @@ if __name__ == '__main__':
     print("NL_lognormal",np.mean(results['C-index']), np.mean(results['IBS']),
           np.mean(results['INBLL']))
     df_results = pd.DataFrame(results)
-    df_results.to_excel('/home/chunlin/Images/Results/Fusion_Lognormal_two.xlsx', index=False)
+    df_results.to_excel('/home/chunlin/Images/Results/Fusion_Lognormal_two_trainset0.xlsx', index=False)
