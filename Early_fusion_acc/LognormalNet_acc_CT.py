@@ -45,7 +45,7 @@ if __name__ == '__main__':
 
     traindata = pd.read_excel("/home/chunlin/Images/Clinical_Information/Splitdataset/trainset" + str(0) + ".xlsx")
 
-    PET = pd.read_csv("/home/chunlin/Images/Features/PET_features.csv")
+    PET = pd.read_csv("/home/chunlin/Images/Features/CT_features.csv")
     data = PET[PET['PatientID'].isin(traindata['PatientID'])]
 
 
@@ -62,21 +62,17 @@ if __name__ == '__main__':
 
 
 
-
-
     for i in range(10):
         print(f"{i}")
-        batch_size = 256
-        dropout = 0.3
+        batch_size = 64
+        dropout = 0.4
 
         lr = 0.1
 
         layer_sizes = [256,128, 64]
-        x_train = data_train.drop(columns=['PatientID', 'RFS' ])
-        x_valid = data_val.drop(columns=['PatientID', 'RFS' ])
-        x_test = test_data.drop(columns=['PatientID', 'RFS'])
-        x_valid['Relapse']=1
-        x_test['Relapse']=1
+        x_train = data_train.drop(columns=['PatientID', 'RFS','Relapse' ])
+        x_valid = data_val.drop(columns=['PatientID', 'RFS','Relapse'  ])
+        x_test = test_data.drop(columns=['PatientID', 'RFS','Relapse' ])
         t_test = np.array(test_data['RFS'])
         e_test = np.array(test_data['Relapse'])
 
@@ -134,7 +130,7 @@ if __name__ == '__main__':
                 vloss = np.mean(val_losses)
                 if vloss < best_loss:
                     best_loss = vloss
-                    torch.save(model.state_dict(), 'lognormalNet.pth')
+                    torch.save(model.state_dict(), '../CT_features/lognormalNet.pth')
 
                     counter = 0
                 else:
@@ -149,7 +145,7 @@ if __name__ == '__main__':
             if (epoch + 1) % 10 == 0:
                 print(f"Epoch {epoch + 1}, train_loss: {train_loss:.4f}, vLoss: {vloss:.4f}, hat_sigma: {sigma_val.mean():.4f}")
 
-        model.load_state_dict(torch.load('lognormalNet.pth'))
+        model.load_state_dict(torch.load('../CT_features/lognormalNet.pth'))
 
         model.eval()
         with torch.no_grad():
@@ -166,13 +162,9 @@ if __name__ == '__main__':
 
         time_grid = np.linspace(t_test.min(), t_test.max(), 100)
 
+        print(ev.concordance_td(), ev.integrated_brier_score(time_grid), ev.integrated_nbll(time_grid))
 
 
-
-        MSE_Log = np.mean((mu[test_data['Relapse'] == 1] - np.log(test_data['RFS'][test_data['Relapse'] == 1])) ** 2)
-
-
-        print(ev.concordance_td(), ev.integrated_brier_score(time_grid), ev.integrated_nbll(time_grid),MSE_Log)
 
         results['C-index'].append(ev.concordance_td())
         results['IBS'].append(ev.integrated_brier_score(time_grid))
@@ -182,7 +174,7 @@ if __name__ == '__main__':
 
     df_results_NL_log = pd.DataFrame(results)
         # 文件名
-    df_results_NL_log.to_excel('/home/chunlin/Images/Results/LognormalNet_PET_newsigma.xlsx', index=False)
+    df_results_NL_log.to_excel('/home/chunlin/Images/Results/NewSigma/LognormalNet_CT.xlsx', index=False)
     print("NL_lognormal",np.mean(results['C-index']), np.mean(results['IBS']),
           np.mean(results['INBLL']))
 

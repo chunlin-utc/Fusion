@@ -206,6 +206,6 @@ if __name__ == '__main__':
 
     df_results = pd.DataFrame(results)
         # 文件名
-    df_results.to_excel('/home/chunlin/Images/Results/LognormalNet_Clinical_sigma.xlsx', index=False)
+    df_results.to_excel('/home/chunlin/Images/Results/NewSigma/LognormalNet_Clinical_sigma.xlsx', index=False)
     print("NL_lognormal",np.mean(results['C-index']), np.mean(results['IBS']),
           np.mean(results['INBLL']))

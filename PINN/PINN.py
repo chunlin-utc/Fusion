@@ -469,6 +469,6 @@ if __name__ == "__main__":
 
     df_results_NL_log = pd.DataFrame(results)
         # 文件名
-  #  df_results_NL_log.to_excel('/home/chunlin/Images/Results/LognormalNet_fusion_newsigma.xlsx', index=False)
+    df_results_NL_log.to_excel('/home/chunlin/Images/Results/LognormalNet_PINN.xlsx', index=False)
     print("NL_lognormal",np.mean(results['C-index']), np.mean(results['IBS']),
           np.mean(results['INBLL']))

@@ -120,15 +120,13 @@ if __name__ == '__main__':
                 t_val = torch.tensor(data_val['RFS'].values, dtype=torch.float32).to(device)
                 e_val = torch.tensor(data_val['Relapse'].values, dtype=torch.float32).to(device)
                 print(f"=== Training LognormalNet for modality: {modality_name} ===")
-                cols_leave = ['Treatment', 'Gender']
-                cols_categorical = ['Tobacco Consumption', 'Alcohol Consumption', 'Performance Status', 'M-stage']
+
                 x_data = data[modality_cols]
                 early_stopping = False
                 best_loss = float('inf')
                 print(x_data.shape)
-                cols_standardize = [c for c in x_data.columns if c not in cols_leave + cols_categorical]
-                print(len(cols_standardize))
-                standardize = [([col], StandardScaler()) for col in cols_standardize]
+
+
                 x_train1 = data_train[modality_cols]
                 x_val1 = data_val[modality_cols]
                 x_test1 = df_test[modality_cols]
@@ -291,6 +289,7 @@ if __name__ == '__main__':
 
             # ========== 融合 (平均) ==========
             surv_fused = sum(surv_list) / len(surv_list)
+            surv_fused.iloc[:,:5].plot()
 
             e_test = np.array(df_test['Relapse'])
 
@@ -308,4 +307,4 @@ if __name__ == '__main__':
     print("NL_lognormal",np.mean(results['C-index']), np.mean(results['IBS']),
           np.mean(results['INBLL']))
     df_results = pd.DataFrame(results)
-    df_results.to_excel('/home/chunlin/Images/Results/Fusion_Lognormal_two_trainset0.xlsx', index=False)
+    df_results.to_excel('/home/chunlin/Images/Results/Fusion_Lognormal_two_trainset0_results1.xlsx', index=False)
