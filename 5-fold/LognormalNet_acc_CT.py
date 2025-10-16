@@ -102,7 +102,7 @@ if __name__ == '__main__':
             # model.load_state_dict(model_dict)
             optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 
-
+            print("parameters", sum(p.numel() for p in model.parameters()))
 
 
             early_stopping = False

@@ -17,7 +17,7 @@ def coverage(INT, y,label):
         if label[i]==1:
             z+=((y[i] >= INT[i, 0]) & (y[i] <= INT[i, 1])).astype(int)
             uncensored_n+=1
-
+    print("z, uncensored", z, uncensored_n)
     cov=z/uncensored_n
     return cov
 

@@ -15,6 +15,10 @@ from torch.distributions import Normal,LogNormal
 import torch.nn.functional as F
 from torch import nn
 
+from LognormalNet_evidented.New_inv_precision import compute_gamma_C_D_lowrank
+from LognormalNet_evidented.Predict_RFS import plot_Predict_RFS
+from LognormalNet_evidented.plot_calibration_curves import plot_Calibration_curve
+from Newsigma.LognormalLoss import Lognormal_loss
 from Quantify_tools.tools import compute_samplewise_grads, solve_hessian_linear_system_adaptive_debug
 
 
@@ -157,22 +161,31 @@ if __name__ == '__main__':
     time_grid = np.linspace(t_test.min(), t_test.max(), 100)
     print(ev.concordance_td(), ev.integrated_brier_score(time_grid), ev.integrated_nbll(time_grid))
 
-    grads_mu, grads_sigma=compute_samplewise_grads(model, x_test)
+    mu, sigma = model(x_train)
+    loss = Lognormal_loss(mu, sigma, t_train, e_train)
+    gradmu, gradsigma = compute_samplewise_grads(model, x_test)
+
+    eta,beta = compute_gamma_C_D_lowrank(loss, model, gradmu, gradsigma, k=50)
+    # eta=gradmu[0]@H1@gradmu[0].T
+    # beta=gradsigma[0]@H1@gradsigma[0].T
+    test_size = x_test.shape[0]
+    h=np.zeros((test_size, 1))
+    for i in range(test_size):
+        h[i] = 1 / (eta[i] + beta[i])
+
+    print(h.mean(),sum(eta)/len(eta),sum(beta)/len(beta),eta[0],beta[0],h[0])
+
+    with torch.no_grad():
+        mu, sigma = model(x_test)
+        mu=mu.detach().cpu().numpy()
+        sigma=sigma.detach().cpu().numpy()
+        print(mu.shape, sigma.shape, h.shape)
+  #  plot_Calibration_curve(mu, sigma, h, np.log(np.maximum(t_test, 1e-10)), e_test)
+    plot_Predict_RFS(mu[0], sigma[0],h[0])
 
 
-    size=x_test.shape[0]
-    for i in range(size):
-        a=grads_mu[i]
-        b=grads_sigma[i]
-        x_hat, aHx, info = solve_hessian_linear_system_adaptive_debug(model, x_train, t_train, e_train, a,
-                                                                      lambda_init=1e-5)
-        x_hat, aHx1, info = solve_hessian_linear_system_adaptive_debug(model, x_train, t_train, e_train, b,
-                                                                      lambda_init=1e-5)
-        h=1/(aHx+aHx1)
-        value['h'].append(h)
 
 
-    df=pd.DataFrame(value)
 
-    df.to_excel("value_CT_new.xlsx",index=False)
-    print(np.mean(value['h']))
+
+

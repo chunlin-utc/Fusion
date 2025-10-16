@@ -15,6 +15,10 @@ from torch.distributions import Normal,LogNormal
 import torch.nn.functional as F
 from torch import nn
 
+from LognormalNet_evidented.New_inv_precision import compute_gamma_C_D_lowrank
+from LognormalNet_evidented.Predict_RFS import plot_Predict_RFS
+from LognormalNet_evidented.plot_calibration_curves import plot_Calibration_curve
+from Newsigma.LognormalLoss import Lognormal_loss
 from Quantify_tools.tools1 import compute_samplewise_grads, solve_hessian_linear_system_adaptive_debug
 
 
@@ -134,6 +138,51 @@ if __name__ == '__main__':
     t_test = np.array(df_test['RFS'])
     e_test = np.array(df_test['Relapse'])
 
+
+    early_stopping = False
+    best_loss = float('inf')
+    counter = 0
+    patience = 20
+    # for epoch in range(500):
+    #     train_losses = []
+    #     model.train()
+    #     for x_t, x_c, t_t, e_t in train_loader:
+    #         mu, sigma = model(x_t, x_c)
+    #         loss = Lognormal_loss(mu, sigma, t_t, e_t)
+    #         train_losses.append(loss.item())
+    #         optimizer.zero_grad()
+    #         loss.backward()
+    #         optimizer.step()
+    #     train_loss = np.mean(train_losses)
+    #     model.eval()
+    #     with torch.no_grad():
+    #         val_losses = []
+    #         for x_val_f, x_val_c, t_val, e_val in val_loader:
+    #             mu_val, sigma_val = model(x_val_f, x_val_c)
+    #             val_loss = Lognormal_loss(mu_val, sigma_val, t_val, e_val).item()
+    #             val_losses.append(val_loss)
+    #         vloss = np.mean(val_losses)
+    #
+    #     if vloss < best_loss:
+    #         best_loss = vloss
+    #         torch.save(model.state_dict(), 'lognormal_PETC.pth')
+    #
+    #         counter = 0
+    #     else:
+    #         counter += 1
+    #         if counter >= patience:
+    #             print(f"Early stopping triggered after {epoch + 1} epochs.", loss)
+    #             early_stopping = True
+    #             break
+    #     if early_stopping:
+    #         break
+    #
+    #     if (epoch + 1) % 10 == 0:
+    #         print(
+    #             f"Epoch {epoch + 1}, train_loss: {train_loss:.4f},,vLoss: {vloss:.4f}, hat_sigma: {sigma_val.mean().item():.4f}")
+    #
+
+
     model.load_state_dict(torch.load('lognormal_PETC.pth'))
 
     model.eval()
@@ -159,30 +208,38 @@ if __name__ == '__main__':
 
     grads_mu, grads_sigma=compute_samplewise_grads(model, x_test_float,x_test_cat)
 
-    # u = torch.randn(1000).to(device)
-    # sample=1
-    # for i in range(1000):
-    #     print("i am i", i)
-    #     a=grads_mu[sample].unsqueeze(0)+u.unsqueeze(1)*grads_sigma[sample].unsqueeze(0)
-    #     x_hat, aHx, info = solve_hessian_linear_system_adaptive_debug(model, x_train_float, x_train_cat,t_train, e_train, a[i],
-    #                                                                   lambda_init=1e-5)
-    #     h=1/aHx
-    #     value['u'].append(u[i].item())
-    #     value['h'].append(h)
-    #     print(h,u[i])
+    mu, sigma = model(x_train_float, x_train_cat)
+    loss = Lognormal_loss(mu, sigma, t_train, e_train)
+    gradmu, gradsigma = compute_samplewise_grads(model, x_test_float,x_test_cat)
 
-    size=x_train_float.shape[0]
-    for i in range(size):
-        a=grads_mu[i]
-        b=grads_sigma[i]
-        x_hat, aHx, info = solve_hessian_linear_system_adaptive_debug(model, x_train_float, x_train_cat, t_train, e_train, a,
-                                                                      lambda_init=1e-5)
-        x_hat, aHx1, info = solve_hessian_linear_system_adaptive_debug(model, x_train_float, x_train_cat, t_train, e_train, b,
-                                                                      lambda_init=1e-5)
-        h=1/(aHx+aHx1)
-        value['h'].append(h)
+    gamma, C = compute_gamma_C_D_lowrank(loss, model, gradmu, gradsigma, k=40)
+    # eta=gradmu[0]@H1@gradmu[0].T
+    # beta=gradsigma[0]@H1@gradsigma[0].T
 
-    df=pd.DataFrame(value)
 
-    df.to_excel("value_PETC_new.xlsx",index=False)
-    print(np.mean(value['h']))
+
+
+    eta,beta = compute_gamma_C_D_lowrank(loss, model, gradmu, gradsigma, k=50)
+    # eta=gradmu[0]@H1@gradmu[0].T
+    # beta=gradsigma[0]@H1@gradsigma[0].T
+    test_size = x_test_float.shape[0]
+    h=np.zeros((test_size, 1))
+    for i in range(test_size):
+        h[i] = 1 / (eta[i] + beta[i])
+
+    print(h.mean(),sum(eta)/len(eta),sum(beta)/len(beta),eta[0],beta[0],h[0])
+
+    with torch.no_grad():
+        mu, sigma = model(x_test_float,x_test_cat)
+        mu=mu.detach().cpu().numpy()
+        sigma=sigma.detach().cpu().numpy()
+        print(mu.shape, sigma.shape, h.shape)
+    #plot_Calibration_curve(mu, sigma, h, np.log(np.maximum(t_test, 1e-10)), e_test)
+    plot_Predict_RFS(mu[0], sigma[0],h[0])
+
+
+
+
+
+
+

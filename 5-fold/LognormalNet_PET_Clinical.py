@@ -167,6 +167,7 @@ if __name__ == '__main__':
                                  activation_name=activation_fn).to(device)
            #optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 
+
             #
             optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
 

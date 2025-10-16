@@ -18,7 +18,7 @@ def gaussian_random_fuzzy_number(x_values,mu,sigma,h,size=100000):
 
 if __name__ == '__main__':
     x= np.linspace(-3,10,100)
-    t=gaussian_random_fuzzy_number(x,3,1,0,100)
+    t=gaussian_random_fuzzy_number(x,3,5,0.5,10)
     for i in range(len(t)):
         plt.plot(x,t[i],linestyle='--',color='black')
     t=t.mean(axis=0)
