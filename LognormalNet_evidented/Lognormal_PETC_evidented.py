@@ -235,7 +235,7 @@ if __name__ == '__main__':
         sigma=sigma.detach().cpu().numpy()
         print(mu.shape, sigma.shape, h.shape)
     #plot_Calibration_curve(mu, sigma, h, np.log(np.maximum(t_test, 1e-10)), e_test)
-    plot_Predict_RFS(mu[0], sigma[0],h[0])
+    plot_Predict_RFS(mu[4], sigma[4],h[4])
 
 
 
